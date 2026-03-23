@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>De la Campiña a Castilla · Marzo 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:wght@300;400;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1208;
+    --parchment: #f5efe2;
+    --gold: #c9922a;
+    --rust: #8b3a1e;
+    --stone: #7a6e5f;
+    --cream: #fdf8ef;
+    --deep: #2d1f0e;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ─── HERO ─────────────────────────────── */
+  .hero {
+    min-height: 100vh;
+    background: var(--deep);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .hero-map-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 40%, rgba(201,146,42,0.12) 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(201,146,42,0.05) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(201,146,42,0.05) 40px);
+    opacity: 0.8;
+  }
+
+  .compass {
+    position: absolute;
+    right: 8%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 220px;
+    height: 220px;
+    opacity: 0.12;
+  }
+
+  .compass circle { fill: none; stroke: var(--gold); stroke-width: 1; }
+  .compass line { stroke: var(--gold); stroke-width: 1.5; }
+  .compass polygon { fill: var(--gold); }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 2rem;
+    animation: fadeUp 1.2s ease both;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.35em;
+    font-size: 0.85rem;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.3s both;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    color: var(--parchment);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.5s both;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+    color: #c4b49a;
+    margin-top: 1.2rem;
+    letter-spacing: 0.05em;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.7s both;
+  }
+
+  .route-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.9s both;
+  }
+
+  .route-city {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.1em;
+    color: var(--parchment);
+    font-size: 1rem;
+  }
+
+  .route-arrow {
+    color: var(--gold);
+    font-size: 1.2rem;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #8a7a65;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.4s both;
+  }
+
+  .scroll-hint::after {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: pulse 2s ease infinite;
+  }
+
+  /* ─── NAV ──────────────────────────────── */
+  .nav-strip {
+    background: var(--ink);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid rgba(201,146,42,0.3);
+  }
+
+  .nav-inner {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-inner::-webkit-scrollbar { display: none; }
+
+  .nav-tab {
+    flex: 0 0 auto;
+    padding: 1rem 1.6rem;
+    color: #8a7a65;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.12em;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 0.2s, border-bottom 0.2s;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+
+  .nav-tab:hover, .nav-tab.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  /* ─── OVERVIEW STRIP ──────────────────── */
+  .overview-strip {
+    background: var(--gold);
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1.5rem;
+    text-align: center;
+  }
+
+  .ov-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .ov-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.5rem;
+    color: var(--deep);
+    line-height: 1;
+  }
+
+  .ov-label {
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(45,31,14,0.75);
+  }
+
+  /* ─── SECTION COMMON ──────────────────── */
+  section {
+    padding: 5rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 0.3em;
+    font-size: 0.8rem;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: var(--deep);
+    line-height: 1.15;
+    margin-bottom: 2.5rem;
+  }
+
+  /* ─── DAY CARDS ───────────────────────── */
+  .days-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .day-card {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 0;
+    position: relative;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .day-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .day-number-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 0.5rem;
+  }
+
+  .day-badge {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--gold);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 20px rgba(201,146,42,0.35);
+  }
+
+  .day-badge .d-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: var(--deep);
+    line-height: 1;
+  }
+
+  .day-badge .d-label {
+    font-size: 0.45rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(45,31,14,0.7);
+    line-height: 1;
+  }
+
+  .timeline-line {
+    flex: 1;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--gold), rgba(201,146,42,0.1));
+    margin-top: 0.5rem;
+  }
+
+  .day-content {
+    padding: 0 0 3.5rem 2rem;
+  }
+
+  .day-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.5rem;
+  }
+
+  .day-date {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--stone);
+  }
+
+  .day-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    color: var(--deep);
+  }
+
+  .day-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--stone);
+    background: rgba(122,110,95,0.1);
+    padding: 0.3rem 0.75rem;
+    border-radius: 2px;
+    border: 1px solid rgba(122,110,95,0.2);
+  }
+
+  .meta-chip span { font-size: 0.9em; }
+
+  .stop-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .stop-item {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.75rem;
+    align-items: start;
+    background: white;
+    padding: 1rem 1.2rem;
+    border-radius: 4px;
+    border-left: 3px solid var(--gold);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+
+  .stop-icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: rgba(201,146,42,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .stop-body {}
+
+  .stop-name {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--deep);
+    margin-bottom: 0.25rem;
+  }
+
+  .stop-desc {
+    font-size: 0.88rem;
+    color: var(--stone);
+    line-height: 1.55;
+  }
+
+  .stop-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+  }
+
+  .tag {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  .tag-free { background: rgba(60,150,60,0.12); color: #2a7a2a; border: 1px solid rgba(60,150,60,0.25); }
+  .tag-paid { background: rgba(201,146,42,0.15); color: #8a5a10; border: 1px solid rgba(201,146,42,0.3); }
+  .tag-food { background: rgba(139,58,30,0.1); color: var(--rust); border: 1px solid rgba(139,58,30,0.2); }
+  .tag-museum { background: rgba(80,80,160,0.1); color: #404090; border: 1px solid rgba(80,80,160,0.2); }
+  .tag-unesco { background: rgba(0,100,180,0.1); color: #005090; border: 1px solid rgba(0,100,180,0.2); }
+
+  .tip-box {
+    margin-top: 1.2rem;
+    background: rgba(201,146,42,0.08);
+    border: 1px dashed rgba(201,146,42,0.4);
+    border-radius: 4px;
+    padding: 0.9rem 1.1rem;
+    font-size: 0.88rem;
+    color: #6b4e10;
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    line-height: 1.55;
+  }
+
+  .tip-icon { flex-shrink: 0; }
+
+  /* ─── MAP SECTION ─────────────────────── */
+  .map-section-outer {
+    background: var(--deep);
+    padding: 5rem 2rem;
+  }
+
+  .map-section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .map-section-inner .section-title { color: var(--parchment); }
+  .map-section-inner .section-label { color: var(--gold); }
+
+  /* ─── GASTRO ──────────────────────────── */
+  .gastro-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .gastro-card {
+    background: white;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .gastro-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.13);
+  }
+
+  .gastro-header {
+    padding: 1.2rem 1.3rem 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .gastro-emoji { font-size: 1.8rem; }
+
+  .gastro-city {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--stone);
+  }
+
+  .gastro-dish {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    color: var(--deep);
+    font-style: italic;
+  }
+
+  .gastro-body {
+    padding: 0.5rem 1.3rem 1.3rem;
+    font-size: 0.87rem;
+    color: var(--stone);
+    line-height: 1.6;
+  }
+
+  .gastro-resto {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--rust);
+    font-weight: 600;
+  }
+
+  /* ─── PRACTICAL ───────────────────────── */
+  .practical-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .prac-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 4px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border-top: 3px solid var(--gold);
+  }
+
+  .prac-icon { font-size: 1.5rem; margin-bottom: 0.6rem; }
+  .prac-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--deep); margin-bottom: 0.5rem; }
+  .prac-text { font-size: 0.87rem; color: var(--stone); line-height: 1.65; }
+
+  /* ─── FOOTER ──────────────────────────── */
+  footer {
+    background: var(--ink);
+    color: #6b5f50;
+    text-align: center;
+    padding: 3rem 2rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+  }
+
+  footer strong { color: var(--gold); font-style: italic; font-family: 'Playfair Display', serif; font-weight: 400; }
+
+  /* ─── ANIMATIONS ──────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.3; }
+    50%       { opacity: 1; }
+  }
+
+  /* ─── RESPONSIVE ──────────────────────── */
+  @media (max-width: 600px) {
+    .day-card { grid-template-columns: 64px 1fr; }
+    .day-content { padding-left: 1rem; }
+    .stop-item { grid-template-columns: 1fr; }
+    .stop-icon { display: none; }
+    .overview-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero" id="inicio">
+  <div class="hero-map-bg"></div>
+
+  <svg class="compass" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="100" r="95"/>
+    <circle cx="100" cy="100" r="80"/>
+    <circle cx="100" cy="100" r="5"/>
+    <line x1="100" y1="5" x2="100" y2="195"/>
+    <line x1="5" y1="100" x2="195" y2="100"/>
+    <line x1="27" y1="27" x2="173" y2="173" stroke-width="0.5"/>
+    <line x1="173" y1="27" x2="27" y2="173" stroke-width="0.5"/>
+    <polygon points="100,15 94,60 100,50 106,60"/>
+    <text x="100" y="12" text-anchor="middle" font-family="serif" font-size="10" fill="#c9922a">N</text>
+    <text x="192" y="104" text-anchor="middle" font-family="serif" font-size="10" fill="#c9922a">E</text>
+    <text x="100" y="198" text-anchor="middle" font-family="serif" font-size="10" fill="#c9922a">S</text>
+    <text x="8" y="104" text-anchor="middle" font-family="serif" font-size="10" fill="#c9922a">O</text>
+  </svg>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Hoja de ruta · Marzo 2026</p>
+    <h1 class="hero-title">De la Campiña<br><em>a Castilla</em></h1>
+    <p class="hero-subtitle">Sevilla · Ávila · Segovia · Toledo · Sevilla</p>
+    <div class="route-line">
+      <span class="route-city">Sevilla</span>
+      <span class="route-arrow">→</span>
+      <span class="route-city">Ávila</span>
+      <span class="route-arrow">→</span>
+      <span class="route-city">Segovia</span>
+      <span class="route-arrow">→</span>
+      <span class="route-city">Toledo</span>
+      <span class="route-arrow">→</span>
+      <span class="route-city">Sevilla</span>
+    </div>
+  </div>
+
+  <div class="scroll-hint">Descubre la ruta</div>
+</header>
+
+<!-- NAV -->
+<nav class="nav-strip" id="nav">
+  <div class="nav-inner">
+    <a class="nav-tab" href="#resumen">Resumen</a>
+    <a class="nav-tab" href="#dia1">Día 1 · Ávila</a>
+    <a class="nav-tab" href="#dia2">Día 2 · Segovia</a>
+    <a class="nav-tab" href="#dia3">Día 3 · Toledo</a>
+    <a class="nav-tab" href="#dia4">Día 4 · Regreso</a>
+    <a class="nav-tab" href="#gastronomia">Gastronomía</a>
+    <a class="nav-tab" href="#practica">Info Práctica</a>
+  </div>
+</nav>
+
+<!-- OVERVIEW STRIP -->
+<div class="overview-strip" id="resumen">
+  <div class="ov-stat">
+    <span class="ov-number">4</span>
+    <span class="ov-label">Días de ruta</span>
+  </div>
+  <div class="ov-stat">
+    <span class="ov-number">~1.195</span>
+    <span class="ov-label">km en total</span>
+  </div>
+  <div class="ov-stat">
+    <span class="ov-number">3</span>
+    <span class="ov-label">Ciudades Patrimonio UNESCO</span>
+  </div>
+  <div class="ov-stat">
+    <span class="ov-number">28–31</span>
+    <span class="ov-label">Marzo 2026</span>
+  </div>
+</div>
+
+<!-- DAYS -->
+<section id="dia1">
+  <p class="section-label">Itinerario</p>
+  <h2 class="section-title">Los cuatro días</h2>
+
+  <div class="days-wrapper">
+
+    <!-- DÍA 1 -->
+    <div class="day-card" id="card-dia1">
+      <div class="day-number-col">
+        <div class="day-badge">
+          <span class="d-num">1</span>
+          <span class="d-label">Día</span>
+        </div>
+        <div class="timeline-line"></div>
+      </div>
+      <div class="day-content">
+        <div class="day-header">
+          <span class="day-date">Sábado 28 de marzo</span>
+          <h3 class="day-title">Sevilla → Ávila</h3>
+        </div>
+        <div class="day-meta">
+          <span class="meta-chip"><span>🛣</span> A-66 Ruta de la Plata</span>
+          <span class="meta-chip"><span>📏</span> 480 km</span>
+          <span class="meta-chip"><span>⏱</span> ~5 h conducción</span>
+          <span class="meta-chip"><span>🏨</span> Hotel Don Carmelo</span>
+          <span class="meta-chip"><span>⛰</span> 1.131 m altitud</span>
+        </div>
+        <ul class="stop-list">
+          <li class="stop-item">
+            <div class="stop-icon">🏰</div>
+            <div class="stop-body">
+              <div class="stop-name">Murallas de Ávila</div>
+              <div class="stop-desc">Acceso por la Casa de las Carnicerías. Una de las murallas medievales mejor conservadas de Europa, con 88 torres y 9 puertas. El paseo sobre los adarves ofrece vistas espectaculares de la ciudad y la sierra.</div>
+              <div class="stop-tags">
+                <span class="tag tag-paid">8 € entrada</span>
+                <span class="tag tag-museum">16:30 – 18:30 h</span>
+                <span class="tag tag-unesco">Patrimonio UNESCO</span>
+              </div>
+            </div>
+          </li>
+          <li class="stop-item">
+            <div class="stop-icon">⛪</div>
+            <div class="stop-body">
+              <div class="stop-name">Catedral de Cristo Salvador</div>
+              <div class="stop-desc">La catedral más antigua de España en estilo gótico, integrada en el propio lienzo de la muralla. No te pierdas la Plaza del Mercado Chico justo al lado.</div>
+              <div class="stop-tags">
+                <span class="tag tag-museum">Punto extra</span>
+              </div>
+            </div>
+          </li>
+          <li class="stop-item">
+            <div class="stop-icon">🍖</div>
+            <div class="stop-body">
+              <div class="stop-name">Almuerzo en el Centro</div>
+              <div class="stop-desc">Ávila es famosa por su chuletón de ternera de Ávila y sus judiones de La Granja, dos platos imprescindibles de la cocina castellana.</div>
+              <div class="stop-tags">
+                <span class="tag tag-food">14:30 h</span>
+              </div>
+            </div>
+          </li>
+        </ul>
+        <div class="tip-box">
+          <span class="tip-icon">💡</span>
+          <span>Cena temprana y descanso. Ávila está a 1.131 m de altitud y refresca mucho al anochecer, especialmente en marzo. Lleva una chaqueta de abrigo para la tarde.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DÍA 2 -->
+    <div class="day-card" id="card-dia2">
+      <div class="day-number-col">
+        <div class="day-badge">
+          <span class="d-num">2</span>
+          <span class="d-label">Día</span>
+        </div>
+        <div class="timeline-line"></div>
+      </div>
+      <div class="day-content" id="dia2">
+        <div class="day-header">
+          <span class="day-date">Domingo 29 de marzo · Domingo de Ramos</span>
+          <h3 class="day-title">Ávila → Segovia → La Granja</h3>
+        </div>
+        <div class="day-meta">
+          <span class="meta-chip"><span>🛣</span> N-110</span>
+          <span class="meta-chip"><span>📏</span> 65 km</span>
+          <span class="meta-chip"><span>⏱</span> ~1 h conducción</span>
+          <span class="meta-chip"><span>🏨</span> Hotel Casa los Linajes</span>
+        </div>
+        <ul class="stop-list">
+          <li class="stop-item">
+            <div class="stop-icon">🏛</div>
+            <div class="stop-body">
+              <div class="stop-name">Acueducto de Segovia</div>
+              <div class="stop-desc">Obra maestra de la ingeniería romana (s. I d.C.), construido sin argamasa con bloques de granito unidos únicamente por gravedad y fricción. Foto obligatoria desde la Plaza del Azoguejo.</div>
+              <div class="stop-tags">
+                <span class="tag tag-free">Gratis · Acceso libre</span>
+                <span class="tag tag-unesco">Patrimonio UNESCO</span>
+              </div>
+            </div>
+          </li>
+          <li class="stop-item">
+            <div class="stop-icon">🏯</div>
+            <div class="stop-body">
+              <div class="stop-name">Alcázar de Segovia</div>
+              <div class="stop-desc">El castillo que inspiró a Disney para Blancanieves. Se recomienda subir a la Torre de Juan II para unas vistas privilegiadas sobre la ciudad y la sierra. Compra el ticket online con antelación.</div>
+              <div class="stop-tags">
+                <span class="tag tag-paid">Entrada de pago</span>
+                <span class="tag tag-museum">10:00 – 18:00 h</span>
+              </div>
+            </div>
+          </li>
+          <li class="stop-item">
+            <div class="stop-icon">⛪</div>
+            <div class="stop-body">
+              <div class="stop-name">Catedral de Segovia</div>
+              <div class="stop-desc">La última gran catedral gótica construida en España. El Domingo de Ramos tiene entrada gratuita al culto entre las 9:00 y las 11:00 h.</div>
+              <div class="stop-tags">
+                <span class="tag tag-free">Gratis al culto 9–11 h</span>
+              </div>
+            </div>
+          </li>
+          <li class="stop-item">
+            <div class="stop-icon">👑</div>
+            <div class="stop-body">
+              <div class="stop-name">Palacio Real de La Granja de San Ildefonso</div>
+              <div class="stop-desc">El Versalles español, residencia de verano de los Borbones. Los domingos de 15:00 a 18:00 h, la entrada es gratuita para ciudadanos de la UE. Recoge el ticket en taquilla física.</div>
+              <div class="stop-tags">
+                <span class="tag tag-free">Gratis (UE) Dom. 15–18 h</span>
+              </div>
+            </div>
+          </li>
+        </ul>
+        <div class="tip-box">
+          <span class="tip-icon">🍴</span>
+          <span><strong>Cena recomendada:</strong> Mesón de Cándido para el cochinillo segoviano (referencia histórica), o El Sitio para tapas más informales en el centro de Segovia.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DÍA 3 -->
+    <div class="day-card" id="card-dia3">
+      <div class="day-number-col">
+        <div class="day-badge">
+          <span class="d-num">3</span>
+          <span class="d-label">Día</span>
+        </div>
+        <div class="timeline-line"></div>
+      </div>
+      <div class="day-content" id="dia3">
+        <div class="day-header">
+          <span class="day-date">Lunes 30 de marzo</span>
+          <h3 class="day-title">Segovia → Puy du Fou (Toledo)</h3>
+        </div>
+        <div class="day-meta">
+          <span class="meta-chip"><span>🛣</span> A-40 / AP-6</span>
+          <span class="meta-chip"><span>📏</span> 160 km</span>
+          <span class="meta-chip"><span>⏱</span> ~1 h 45 min conducción</span>
+          <span class="meta-chip"><span>🏨</span> Hotel Cigarral El Bosco</span>
+        </div>
+        <ul class="stop-list">
+          <li class="stop-item">
+            <div class="stop-icon">🎭</div>
+            <div class="stop-body">
+              <div class="stop-name">Puy du Fou España · Espectáculos diurnos</div>
+              <div class="stop-desc">Parque temático de historia viva con espectáculos cinematográficos sin pantallas: escenografías monumentales, actores, animales y efectos especiales. Consulta los horarios en la App del parque al entrar y planifica el orden de visita.</div>
+              <div class="stop-tags">
+                <span class="tag tag-paid">Entrada de pago</span>
+                <span class="tag tag-museum">Todo el día</span>
+              </div>
+            </div>
+          </li>
+          <li class="stop-item">
+            <div class="stop-icon">🌙</div>
+            <div class="stop-body">
+              <div class="stop-name">El Sueño de Toledo · Espectáculo nocturno</div>
+              <div class="stop-desc">El espectáculo estrella del parque: una experiencia nocturna sobre la historia de Toledo con efectos de agua, fuego, luz y sonido. La grada es al aire libre, frente al horizonte toledano.</div>
+              <div class="stop-tags">
+                <span class="tag tag-museum">21:30 h</span>
+              </div>
+            </div>
+          </li>
+        </ul>
+        <div class="tip-box">
+          <span class="tip-icon">💡</span>
+          <span>Lleva una manta pequeña o un abrigo extra para el espectáculo nocturno. La humedad del río Tajo se nota mucho en las gradas al aire libre en marzo. Compra provisiones (bocadillos/agua) antes de entrar al parque.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DÍA 4 -->
+    <div class="day-card" id="card-dia4">
+      <div class="day-number-col">
+        <div class="day-badge">
+          <span class="d-num">4</span>
+          <span class="d-label">Día</span>
+        </div>
+        <!-- sin línea final -->
+      </div>
+      <div class="day-content" id="dia4">
+        <div class="day-header">
+          <span class="day-date">Martes 31 de marzo · Martes Santo</span>
+          <h3 class="day-title">Toledo → Sevilla</h3>
+        </div>
+        <div class="day-meta">
+          <span class="meta-chip"><span>🛣</span> A-4</span>
+          <span class="meta-chip"><span>📏</span> 490 km</span>
+          <span class="meta-chip"><span>⏱</span> ~4 h 45 min conducción</span>
+        </div>
+        <ul class="stop-list">
+          <li class="stop-item">
+            <div class="stop-icon">🎨</div>
+            <div class="stop-body">
+              <div class="stop-name">Iglesia de Santo Tomé · El Greco</div>
+              <div class="stop-desc">Alberga "El Entierro del Conde de Orgaz", la obra maestra de El Greco y uno de los cuadros más importantes de la historia del arte español. Una visita rápida pero imprescindible.</div>
+              <div class="stop-tags">
+                <span class="tag tag-paid">4 € entrada</span>
+                <span class="tag tag-museum">10:00 – 18:45 h</span>
+                <span class="tag tag-unesco">Patrimonio UNESCO Toledo</span>
+              </div>
+            </div>
+          </li>
+          <li class="stop-item">
+            <div class="stop-icon">⛪</div>
+            <div class="stop-body">
+              <div class="stop-name">Monasterio de San Juan de los Reyes</div>
+              <div class="stop-desc">Joya del gótico isabelino mandada construir por los Reyes Católicos. Sus cadenas en la fachada exterior son un símbolo del poder cristiano en la Reconquista.</div>
+              <div class="stop-tags">
+                <span class="tag tag-museum">Mañana</span>
+              </div>
+            </div>
+          </li>
+          <li class="stop-item">
+            <div class="stop-icon">🍲</div>
+            <div class="stop-body">
+              <div class="stop-name">Almuerzo · Carcamusas toledanas</div>
+              <div class="stop-desc">El guiso típico de Toledo: carne de cerdo con guisantes, tomate y especias. Un cierre gastronómico perfecto antes de volver a casa.</div>
+              <div class="stop-tags">
+                <span class="tag tag-food">Almuerzo</span>
+              </div>
+            </div>
+          </li>
+        </ul>
+        <div class="tip-box">
+          <span class="tip-icon">⚠️</span>
+          <span>Es Martes Santo: hay procesiones vespertinas en Toledo que pueden provocar cortes de tráfico. <strong>Salir antes de las 15:30 h</strong> es muy recomendable para evitar atascos en el casco histórico.</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- MAPA -->
+<div class="map-section-outer" id="mapa">
+  <div class="map-section-inner">
+    <p class="section-label">Localización</p>
+    <h2 class="section-title">Mapa de la ruta</h2>
+  </div>
+</div>
+
+<!-- GASTRO -->
+<section id="gastronomia">
+  <p class="section-label">Gastronomía</p>
+  <h2 class="section-title">Qué comer en cada parada</h2>
+  <div class="gastro-grid">
+    <div class="gastro-card">
+      <div class="gastro-header">
+        <span class="gastro-emoji">🥩</span>
+        <div>
+          <div class="gastro-city">Ávila</div>
+          <div class="gastro-dish">Chuletón de Ávila</div>
+        </div>
+      </div>
+      <div class="gastro-body">
+        Ternera de la raza autóctona charra, criada en el entorno de la sierra. Maduración larga y sabor intenso. El plato más icónico de la gastronomía abulense.
+      </div>
+    </div>
+    <div class="gastro-card">
+      <div class="gastro-header">
+        <span class="gastro-emoji">🫘</span>
+        <div>
+          <div class="gastro-city">Ávila</div>
+          <div class="gastro-dish">Judiones de La Granja</div>
+        </div>
+      </div>
+      <div class="gastro-body">
+        Judías blancas gigantes guisadas con chorizo, morcilla y tocino. Un cocido castellano de invierno que se alarga hasta la primavera. Contundente y delicioso.
+      </div>
+    </div>
+    <div class="gastro-card">
+      <div class="gastro-header">
+        <span class="gastro-emoji">🐷</span>
+        <div>
+          <div class="gastro-city">Segovia</div>
+          <div class="gastro-dish">Cochinillo asado</div>
+        </div>
+      </div>
+      <div class="gastro-body">
+        El cochinillo segoviano es Indicación Geográfica Protegida. Se sirve tiernísimo, con la piel crujiente. El Mesón de Cándido, junto al acueducto, es el referente histórico.
+        <div class="gastro-resto">📍 Mesón de Cándido</div>
+      </div>
+    </div>
+    <div class="gastro-card">
+      <div class="gastro-header">
+        <span class="gastro-emoji">🫕</span>
+        <div>
+          <div class="gastro-city">Toledo</div>
+          <div class="gastro-dish">Carcamusas toledanas</div>
+        </div>
+      </div>
+      <div class="gastro-body">
+        Guiso de carne de cerdo con guisantes, tomate, pimientos y especias. Nació en los bares del centro de Toledo y hoy es el plato más representativo de la ciudad imperial.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRÁCTICA -->
+<section id="practica" style="background: var(--parchment); max-width: 100%; padding: 5rem 2rem;">
+  <div style="max-width: 1100px; margin: 0 auto;">
+    <p class="section-label">Info Práctica</p>
+    <h2 class="section-title">Lo que necesitas saber</h2>
+    <div class="practical-grid">
+      <div class="prac-card">
+        <div class="prac-icon">🌡</div>
+        <div class="prac-title">Tiempo en marzo</div>
+        <div class="prac-text">Las mesetas castellanas son frías en marzo: mínimas de 2–5 °C por la noche en Ávila y Segovia, máximas de 12–15 °C de día. Lleva ropa de abrigo para tardes y noches. Toledo es más templada.</div>
+      </div>
+      <div class="prac-card">
+        <div class="prac-icon">📅</div>
+        <div class="prac-title">Semana Santa</div>
+        <div class="prac-text">El 29 es Domingo de Ramos y el 31 es Martes Santo. Segovia tendrá cultos especiales en la Catedral (entrada libre por la mañana). En Toledo, planifica salir antes de las 15:30 h para evitar los cortes por procesiones.</div>
+      </div>
+      <div class="prac-card">
+        <div class="prac-icon">🎟</div>
+        <div class="prac-title">Entradas y reservas</div>
+        <div class="prac-text">Compra online con antelación: Alcázar de Segovia (evita colas), Puy du Fou (gestión del día en la App del parque). El Palacio de La Granja: ticket gratuito en taquilla física los domingos por la tarde.</div>
+      </div>
+      <div class="prac-card">
+        <div class="prac-icon">🚗</div>
+        <div class="prac-title">Conducción</div>
+        <div class="prac-text">Total estimado: ~1.195 km / ~12 h 30 min de conducción repartidos en 4 días. La etapa más larga es la llegada (Sevilla–Ávila, 5 h). Los cascos históricos de Ávila, Segovia y Toledo tienen zonas de acceso restringido: mejor aparcar en el exterior.</div>
+      </div>
+      <div class="prac-card">
+        <div class="prac-icon">🧣</div>
+        <div class="prac-title">Qué llevar</div>
+        <div class="prac-text">Calzado cómodo para adoquines, chaqueta de abrigo, manta pequeña para "El Sueño de Toledo", botella de agua y provisiones para el día en Puy du Fou. Cámara de fotos para el Acueducto y la Muralla.</div>
+      </div>
+      <div class="prac-card">
+        <div class="prac-icon">💶</div>
+        <div class="prac-title">Presupuesto orientativo</div>
+        <div class="prac-text">Las principales entradas gratuitas con planificación (Catedral Segovia, La Granja, Acueducto). Pago: Murallas 8 €, Alcázar Segovia, Iglesia Santo Tomé 4 €. Puy du Fou según entrada elegida. Hoteles y gastronomía según preferencia.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Hoja de Ruta &middot; <strong>De la Campiña a Castilla</strong> &middot; Marzo 2026</p>
+  <p style="margin-top:0.5rem; font-size:0.75rem;">Sevilla · Ávila · Segovia · La Granja · Toledo</p>
+</footer>
+
+<script>
+  // Intersection observer for day cards
+  const cards = document.querySelectorAll('.day-card');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 100);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  cards.forEach(c => observer.observe(c));
+
+  // Nav active state on scroll
+  const sections = document.querySelectorAll('section[id], div[id="mapa"]');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const scrollObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tabs.forEach(t => t.classList.remove('active'));
+        const match = document.querySelector(`.nav-tab[href="#${entry.target.id}"]`);
+        if (match) match.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3 });
+  sections.forEach(s => scrollObs.observe(s));
+</script>
+
+</body>
+</html>
